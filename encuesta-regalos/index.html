@@ -136,6 +136,7 @@
   }
   input.invalido, select.invalido { border-color: var(--rojo); }
   textarea { resize: vertical; min-height: 70px; }
+  .opcion textarea { margin-top: 8px; min-height: 54px; font-size: .9rem; }
 
   .opcion {
     border: 1px dashed #d7ccb9;
@@ -241,6 +242,7 @@
             <input name="link1" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
             <div class="precio"><span>$</span><input name="precio1" inputmode="numeric" maxlength="7" required placeholder="Precio"></div>
           </div>
+          <textarea name="comentario1" maxlength="300" placeholder="💬 Comentario (opcional): talla, color, marca…"></textarea>
         </div>
         <div class="opcion">
           <div class="num">2</div>
@@ -249,6 +251,7 @@
             <input name="link2" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
             <div class="precio"><span>$</span><input name="precio2" inputmode="numeric" maxlength="7" required placeholder="Precio"></div>
           </div>
+          <textarea name="comentario2" maxlength="300" placeholder="💬 Comentario (opcional): talla, color, marca…"></textarea>
         </div>
         <div class="opcion">
           <div class="num">3</div>
@@ -257,10 +260,8 @@
             <input name="link3" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
             <div class="precio"><span>$</span><input name="precio3" inputmode="numeric" maxlength="7" required placeholder="Precio"></div>
           </div>
+          <textarea name="comentario3" maxlength="300" placeholder="💬 Comentario (opcional): talla, color, marca…"></textarea>
         </div>
-
-        <label for="comentarios">Comentarios <span class="ayuda">(opcional: talla, color, marca…)</span></label>
-        <textarea id="comentarios" name="comentarios" maxlength="300"></textarea>
 
         <button type="submit" id="boton">🎄 Enviar mis opciones</button>
         <div class="mensaje" id="mensaje"></div>

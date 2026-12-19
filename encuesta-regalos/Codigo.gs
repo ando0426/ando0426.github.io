@@ -4,7 +4,7 @@
 const NOMBRE_HOJA = 'Respuestas';
 const LIMITE = 15;
 const PRECIO_MAX = 120000;
-const ENCABEZADOS = ['Fecha', 'Nombre', 'Opción 1', 'Precio 1', 'Link 1', 'Opción 2', 'Precio 2', 'Link 2', 'Opción 3', 'Precio 3', 'Link 3', 'Comentarios'];
+const ENCABEZADOS = ['Fecha', 'Nombre', 'Opción 1', 'Precio 1', 'Link 1', 'Comentario 1', 'Opción 2', 'Precio 2', 'Link 2', 'Comentario 2', 'Opción 3', 'Precio 3', 'Link 3', 'Comentario 3'];
 
 function obtenerHoja_() {
   const libro = SpreadsheetApp.getActiveSpreadsheet();
@@ -62,7 +62,7 @@ function doPost(e) {
       const n = parseInt(String(p || '').replace(/\D/g, ''), 10);
       return isNaN(n) ? 0 : n;
     });
-    const comentarios = limpiar_(datos.comentarios);
+    const comentarios = [datos.comentario1, datos.comentario2, datos.comentario3].map(limpiar_);
 
     if (precios.some(function (p) { return p <= 0 || p > PRECIO_MAX; })) {
       return respuesta_({ ok: false, error: 'Cada regalo debe tener un precio entre $1 y $120.000.' });
@@ -89,13 +89,12 @@ function doPost(e) {
 
     hoja.appendRow([
       new Date(), nombre,
-      opciones[0], precios[0], links[0],
-      opciones[1], precios[1], links[1],
-      opciones[2], precios[2], links[2],
-      comentarios
+      opciones[0], precios[0], links[0], comentarios[0],
+      opciones[1], precios[1], links[1], comentarios[1],
+      opciones[2], precios[2], links[2], comentarios[2]
     ]);
     const ultima = hoja.getLastRow();
-    [4, 7, 10].forEach(function (col) {
+    [4, 8, 12].forEach(function (col) {
       hoja.getRange(ultima, col).setNumberFormat('"$"#,##0');
     });
     return respuesta_({ ok: true, total: total + 1, limite: LIMITE });
