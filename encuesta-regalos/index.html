@@ -113,7 +113,14 @@
   label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: .95rem; }
   label .req { color: var(--rojo); }
   .ayuda { font-weight: 400; color: var(--gris); font-size: .83rem; }
-  input, textarea {
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2314532d' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;
+    padding-right: 38px;
+    cursor: pointer;
+  }
+  input, textarea, select {
     width: 100%;
     padding: 11px 13px;
     font-size: .98rem;
@@ -123,11 +130,11 @@
     background: #fff;
     color: var(--texto);
   }
-  input:focus, textarea:focus {
+  input:focus, textarea:focus, select:focus {
     outline: none; border-color: var(--verde-claro);
     box-shadow: 0 0 0 3px rgba(31,122,69,.15);
   }
-  input.invalido { border-color: var(--rojo); }
+  input.invalido, select.invalido { border-color: var(--rojo); }
   textarea { resize: vertical; min-height: 70px; }
 
   .opcion {
@@ -191,8 +198,25 @@
       </div>
 
       <form id="formulario" autocomplete="off" novalidate>
-        <label for="nombre">Tu nombre <span class="req">*</span></label>
-        <input id="nombre" name="nombre" maxlength="60" required placeholder="Ej: Laura Gómez">
+        <label for="nombre">¿Quién eres? <span class="req">*</span></label>
+        <select id="nombre" name="nombre" required>
+          <option value="">— Selecciona tu nombre —</option>
+          <option>Adalberto</option>
+          <option>Blanca</option>
+          <option>Danilo</option>
+          <option>Ferney</option>
+          <option>Jackeline</option>
+          <option>Juan</option>
+          <option>Julian Pulgarin</option>
+          <option>Julian Rios</option>
+          <option>Lorena</option>
+          <option>Luciana</option>
+          <option>Mayra</option>
+          <option>Rubiela</option>
+          <option>Stella</option>
+          <option>Victoria</option>
+          <option>Viviana</option>
+        </select>
 
         <label>Tus tres opciones de regalo <span class="req">*</span>
           <span class="ayuda">— que no pasen de $120.000</span></label>
@@ -310,7 +334,7 @@
     const faltan = obligatorios.filter(k => !datos[k]);
     if (faltan.length) {
       faltan.forEach(k => form.elements[k].classList.add('invalido'));
-      mostrarMensaje('Escribe tu nombre y las tres opciones de regalo.', 'error');
+      mostrarMensaje('Selecciona tu nombre y escribe las tres opciones de regalo.', 'error');
       return;
     }
     const malos = ['link1', 'link2', 'link3'].filter(k => !linkValido(datos[k]));
