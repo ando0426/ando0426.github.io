@@ -151,7 +151,20 @@
     background: var(--verde); color: #fff;
     display: grid; place-items: center; font-weight: 700; font-size: .9rem;
   }
-  .opcion input + input { margin-top: 8px; }
+  .opcion input + input, .opcion input + .fila { margin-top: 8px; }
+  .fila { display: flex; gap: 8px; }
+  .fila input[type="url"] { flex: 1; min-width: 0; }
+  .precio { position: relative; flex: none; width: 150px; }
+  .precio span {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--verde); font-weight: 700; pointer-events: none;
+  }
+  .precio input { padding-left: 26px; font-weight: 600; }
+  .precio.invalido input { border-color: var(--rojo); }
+  @media (max-width: 480px) {
+    .fila { flex-direction: column; }
+    .precio { width: 100%; }
+  }
   .opcion input[type="url"] { font-size: .9rem; }
 
   button {
@@ -219,22 +232,31 @@
         </select>
 
         <label>Tus tres opciones de regalo <span class="req">*</span>
-          <span class="ayuda">— que no pasen de $120.000</span></label>
+          <span class="ayuda">— cada una con su precio, máximo $120.000</span></label>
 
         <div class="opcion">
           <div class="num">1</div>
           <input name="opcion1" maxlength="120" required placeholder="🎁 Primera opción">
-          <input name="link1" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
+          <div class="fila">
+            <input name="link1" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
+            <div class="precio"><span>$</span><input name="precio1" inputmode="numeric" maxlength="7" required placeholder="Precio"></div>
+          </div>
         </div>
         <div class="opcion">
           <div class="num">2</div>
           <input name="opcion2" maxlength="120" required placeholder="🎁 Segunda opción">
-          <input name="link2" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
+          <div class="fila">
+            <input name="link2" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
+            <div class="precio"><span>$</span><input name="precio2" inputmode="numeric" maxlength="7" required placeholder="Precio"></div>
+          </div>
         </div>
         <div class="opcion">
           <div class="num">3</div>
           <input name="opcion3" maxlength="120" required placeholder="🎁 Tercera opción">
-          <input name="link3" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
+          <div class="fila">
+            <input name="link3" type="url" maxlength="500" placeholder="🔗 Link para comprarlo (opcional)">
+            <div class="precio"><span>$</span><input name="precio3" inputmode="numeric" maxlength="7" required placeholder="Precio"></div>
+          </div>
         </div>
 
         <label for="comentarios">Comentarios <span class="ayuda">(opcional: talla, color, marca…)</span></label>
@@ -309,6 +331,27 @@
     }
   }
 
+  const PRECIO_MAX = 120000;
+
+  function aNumero(texto) {
+    const limpio = String(texto || '').replace(/\D/g, '');
+    return limpio ? parseInt(limpio, 10) : 0;
+  }
+
+  // Pone puntos de miles mientras se escribe y avisa si pasa el tope
+  document.querySelectorAll('.precio input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const n = aNumero(inp.value);
+      inp.value = n ? n.toLocaleString('es-CO') : '';
+      inp.classList.toggle('invalido', n > PRECIO_MAX);
+      if (n > PRECIO_MAX) {
+        mostrarMensaje('El precio máximo es $120.000.', 'error');
+      } else if (mensaje.textContent.startsWith('El precio máximo')) {
+        mensaje.className = 'mensaje';
+      }
+    });
+  });
+
   function linkValido(texto) {
     if (!texto) return true;
     try {
@@ -337,6 +380,17 @@
       mostrarMensaje('Selecciona tu nombre y escribe las tres opciones de regalo.', 'error');
       return;
     }
+    const preciosMalos = ['precio1', 'precio2', 'precio3'].filter(k => {
+      const v = aNumero(datos[k]);
+      return !(v > 0 && v <= PRECIO_MAX);
+    });
+    if (preciosMalos.length) {
+      preciosMalos.forEach(k => form.elements[k].classList.add('invalido'));
+      mostrarMensaje('Cada regalo debe tener un precio entre $1 y $120.000.', 'error');
+      return;
+    }
+    ['precio1', 'precio2', 'precio3'].forEach(k => datos[k] = aNumero(datos[k]));
+
     const malos = ['link1', 'link2', 'link3'].filter(k => !linkValido(datos[k]));
     if (malos.length) {
       malos.forEach(k => form.elements[k].classList.add('invalido'));
